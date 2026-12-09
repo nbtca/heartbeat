@@ -54,3 +54,11 @@ export async function insertEvents(db: D1Database, events: Event[]) {
   const stmt = db.prepare('INSERT OR REPLACE INTO events (monitor, ts, state, detail) VALUES (?, ?, ?, ?)')
   await db.batch(events.map((e) => stmt.bind(e.monitor, e.ts, e.state, e.detail ? JSON.stringify(e.detail) : null)))
 }
+
+// Keeps each monitor's newest event even when it is older than the cutoff, so a page can still say since when.
+export async function pruneEvents(db: D1Database, before: number) {
+  await db
+    .prepare('DELETE FROM events WHERE ts < ?1 AND ts < (SELECT MAX(ts) FROM events e WHERE e.monitor = events.monitor)')
+    .bind(before)
+    .run()
+}
