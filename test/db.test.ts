@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { DatabaseSync } from 'node:sqlite'
 import { test } from 'node:test'
-import { readState } from '../src/db.ts'
+import { pruneEvents, readState } from '../src/db.ts'
 import type { Packed } from '../src/state.ts'
 
 function d1() {
@@ -17,6 +17,9 @@ function d1() {
         async all() {
           plans.push(...sql.prepare(`EXPLAIN QUERY PLAN ${query}`).all(...args).map((r: any) => r.detail))
           return { results: sql.prepare(query).all(...args) }
+        },
+        async run() {
+          sql.prepare(query).run(...args)
         },
       }
       return stmt
@@ -41,4 +44,19 @@ test('the state migration packs the newest event per monitor and the recent tick
   assert.deepEqual(st['recent:global'], [{ region: 'global', ts: 6000, results: { api: { o: 'ok', ms: 10 } } }])
   assert.equal(st['recent:cn'], undefined)
   assert.deepEqual(plans.filter((p) => /^SCAN/.test(p)), [])
+})
+
+test('pruning drops events before the cutoff but keeps each monitor\'s newest one', async () => {
+  const { sql, DB } = d1()
+  sql.exec(`INSERT INTO events VALUES
+    ('api', 100, 'major', NULL),
+    ('api', 200, 'operational', NULL),
+    ('api', 900, 'degraded', NULL),
+    ('home', 150, 'degraded', NULL),
+    ('home', 300, 'operational', NULL)`)
+  await pruneEvents(DB, 500)
+  assert.deepEqual(
+    sql.prepare('SELECT monitor, ts FROM events ORDER BY monitor, ts').all().map((r: any) => `${r.monitor}@${r.ts}`),
+    ['api@900', 'home@300'],
+  )
 })

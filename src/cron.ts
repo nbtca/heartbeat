@@ -8,6 +8,8 @@ import { REGIONS, type Region, type State, type Tick } from './types.ts'
 
 export type Bindings = Env & { PROBE_TOKEN: string; NOTIFY_TOKEN?: string }
 
+export const EVENT_RETENTION = 90 * 86400
+
 export async function tick(env: Bindings, ts: number, net: Net) {
   const results = await run(monitors, 'global', net, ts)
   const chartDue = ts % BIN === 0
@@ -25,7 +27,11 @@ export async function tick(env: Bindings, ts: number, net: Net) {
     const chart = st.chart ? extend(st.chart, recent, from) : seed(await db.ticksSince(env.DB, from - BINS * BIN), from)
     writes.push(db.writeState(env.DB, 'chart', chart))
   }
-  await Promise.all([accumulate(env.DB, ts, recent, verdicts), env.DB.batch(writes)])
+  await Promise.all([
+    accumulate(env.DB, ts, recent, verdicts),
+    env.DB.batch(writes),
+    ...(ts % 86400 === 0 ? [db.pruneEvents(env.DB, ts - EVENT_RETENTION)] : []),
+  ])
 }
 
 async function accumulate(DB: D1Database, ts: number, recent: Tick[], verdicts: Map<string, Verdict>) {
