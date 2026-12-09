@@ -30,7 +30,7 @@ export default [
         http: 'https://auth.app.nbtca.space/oidc/.well-known/openid-configuration',
       },
       { id: 'myid', name: 'Account dashboard', zh: '账号中心', role: 'Logto-USS, myid.app.nbtca.space', roleZh: 'Logto-USS，myid.app.nbtca.space', http: 'https://myid.app.nbtca.space' },
-      { id: 'github-oauth', name: 'GitHub sign-in proxy', zh: 'GitHub 登录代理', role: 'github-oauth.nbtca.space', http: 'https://github-oauth.nbtca.space' },
+      { id: 'github-oauth', name: 'GitHub sign-in proxy', zh: 'GitHub 登录代理', role: 'github-oauth.nbtca.space', http: 'https://github-oauth.nbtca.space', every: 5 },
     ],
   },
   {
