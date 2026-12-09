@@ -7,7 +7,7 @@ export default [
     items: [
       { id: 'home', name: 'nbtca.space', role: 'Association website', roleZh: '协会官网', http: 'https://nbtca.space' },
       { id: 'docs', name: 'docs.nbtca.space', role: 'Handbook and guides', roleZh: '协会文档', http: 'https://docs.nbtca.space' },
-      { id: 'blogs', name: 'blogs.nbtca.space', role: 'Member blog', roleZh: '计协博客', http: 'https://blogs.nbtca.space' },
+      { id: 'blogs', name: 'blogs.nbtca.space', role: 'Member blog', roleZh: '计协博客', http: 'https://blogs.nbtca.space', slowMs: 5000 },
     ],
   },
   {
@@ -114,8 +114,8 @@ export default [
     zh: '镜像代理',
     infra: true,
     items: [
-      { id: 'docker-mirror', name: 'Docker Hub mirror', zh: 'Docker Hub 代理', role: 'docker.mirror.nbtca.space', http: 'https://docker.mirror.nbtca.space/v2/', status: 401 },
-      { id: 'ghcr-mirror', name: 'GHCR mirror', zh: 'GHCR 代理', role: 'ghcr.mirror.nbtca.space', http: 'https://ghcr.mirror.nbtca.space/v2/', status: 401 },
+      { id: 'docker-mirror', name: 'Docker Hub mirror', zh: 'Docker Hub 代理', role: 'docker.mirror.nbtca.space', http: 'https://docker.mirror.nbtca.space/v2/', status: 401, every: 5, slowMs: 5000 },
+      { id: 'ghcr-mirror', name: 'GHCR mirror', zh: 'GHCR 代理', role: 'ghcr.mirror.nbtca.space', http: 'https://ghcr.mirror.nbtca.space/v2/', status: 401, every: 5, slowMs: 5000 },
     ],
   },
   {
